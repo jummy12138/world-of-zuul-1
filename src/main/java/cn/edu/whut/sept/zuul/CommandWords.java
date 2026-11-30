@@ -1,27 +1,43 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.HashMap;
+
 /**
  * 命令词表类，维护游戏中所有合法的命令词，并提供校验与展示功能.
  *
- * <p>当需要为游戏新增命令时，只需将新的命令词加入
- * {@link #validCommands} 数组，即可被解析器识别.</p>
+ * <p>合法命令词由 {@link CommandWord} 枚举统一定义，本类在构造时
+ * 自动登记全部合法命令词（{@code UNKNOWN} 除外）。当枚举中新增命令时，
+ * 本类无需任何修改即可自动识别，实现命令词配置的单一数据源.</p>
  *
- * @author Michael Kölling and David J. Barnes
- * @author jummy12138（代码标注与维护）
- * @version 1.0
+ * @author Michael Kölling and David J. Barnes（原著设计）
+ * @author jummy12138（重构与标注）
+ * @version 2.0
  */
 public class CommandWords {
-    /** 所有合法命令词的列表，当前支持 go、quit、help 三个命令. */
-    private static final String[] validCommands = {
-            "go", "quit", "help"
-    };
+    /** 合法命令词映射表：键为命令词字符串，值为对应的枚举常量. */
+    private HashMap<String, CommandWord> validCommands;
 
     /**
-     * 构造命令词表.
-     * 合法命令词已由 {@link #validCommands} 静态初始化，无需额外处理.
+     * 构造命令词表，自动登记 {@link CommandWord} 中定义的全部合法命令词.
      */
     public CommandWords() {
-        // nothing to do at the moment...
+        validCommands = new HashMap<>();
+        for (CommandWord command : CommandWord.values()) {
+            if (command != CommandWord.UNKNOWN) {
+                validCommands.put(command.toString(), command);
+            }
+        }
+    }
+
+    /**
+     * 查询给定词汇对应的命令词枚举.
+     *
+     * @param word 待查询的词汇
+     * @return 对应的命令词枚举常量；无法识别时返回 {@link CommandWord#UNKNOWN}
+     */
+    public CommandWord getCommandWord(final String word) {
+        CommandWord command = validCommands.get(word);
+        return (command != null) ? command : CommandWord.UNKNOWN;
     }
 
     /**
@@ -31,20 +47,18 @@ public class CommandWords {
      * @return 词汇属于合法命令词时返回 true，否则返回 false
      */
     public boolean isCommand(final String aString) {
-        for (int i = 0; i < validCommands.length; i++) {
-            if (validCommands[i].equals(aString)) {
-                return true;
-            }
-        }
-        return false;
+        return validCommands.containsKey(aString);
     }
 
     /**
-     * 在标准输出中打印所有合法命令词，每个命令词之间以空格分隔.
+     * 在标准输出中打印所有合法命令词，按枚举声明顺序输出，
+     * 每个命令词之间以空格分隔.
      */
     public void showAll() {
-        for (String command: validCommands) {
-            System.out.print(command + "  ");
+        for (CommandWord command : CommandWord.values()) {
+            if (command != CommandWord.UNKNOWN) {
+                System.out.print(command + "  ");
+            }
         }
         System.out.println();
     }

@@ -7,12 +7,16 @@
  * 随后由 {@link #play()} 方法驱动"读取命令 → 执行命令"的主循环，
  * 直到玩家输入 quit 命令结束游戏.</p>
  *
- * <p>要启动游戏，创建 {@code Game} 实例并调用 {@link #play()} 方法，
- * 或直接运行 {@link Main} 类.</p>
+ * <p>游戏主控逻辑采用命令模式（Command Pattern）：用户输入经
+ * {@link Parser} 解析为 {@link Command} 子类对象后，由
+ * {@link #processCommand(Command)} 统一调用命令的
+ * {@link Command#execute(Game)} 方法完成分发。各命令的具体实现
+ * 位于 {@code GoCommand}、{@code HelpCommand}、{@code QuitCommand}
+ * 与 {@code UnknownCommand} 中，新增命令无需修改本类.</p>
  *
  * @author Michael Kölling and David J. Barnes
  * @author jummy12138（代码标注与维护）
- * @version 1.0
+ * @version 2.0
  */
 package cn.edu.whut.sept.zuul;
 
@@ -96,38 +100,22 @@ public class Game {
 
     /**
      * 执行一条用户输入的游戏命令.
-     * 目前采用多重 if-else 分支将命令分发到对应的处理方法.
+     * 采用命令模式：将命令分派给命令对象自身的 {@link Command#execute(Game)}
+     * 方法完成业务逻辑，主控逻辑不再包含命令的分支判断.
      *
      * @param command 待处理的游戏命令，由解析器从用户输入生成
      * @return 若执行的是结束游戏的命令则返回 true，否则返回 false
      */
-    private boolean processCommand(final Command command) {
-        boolean wantToQuit = false;
-
-        // 无法识别的命令：给出提示并继续游戏
-        if (command.isUnknown()) {
-            System.out.println("I don't know what you mean...");
-            return false;
-        }
-
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        } else if (commandWord.equals("go")) {
-            goRoom(command);
-        } else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // 其他未处理的命令：忽略
-        return wantToQuit;
+    public boolean processCommand(final Command command) {
+        return command.execute(this);
     }
 
-    // 以下为用户命令的具体实现：
+    // 以下为用户命令的具体实现（由对应的命令对象调用）：
 
     /**
      * 执行 help 命令，打印游戏帮助信息和所有可用命令词.
      */
-    void printHelp() {
+    public void printHelp() {
         System.out.println("You are lost. You are alone. You wander");
         System.out.println("around at the university.");
         System.out.println();
@@ -141,7 +129,7 @@ public class Game {
      *
      * @param command 用户输入的命令，其第二个词为移动方向
      */
-    void goRoom(final Command command) {
+    public void goRoom(final Command command) {
         // 未指定方向时给出提示
         if (!command.hasSecondWord()) {
             System.out.println("Go where?");
@@ -170,7 +158,7 @@ public class Game {
      * @param command 用户输入的命令
      * @return 确认退出游戏时返回 true，否则返回 false
      */
-    boolean quit(final Command command) {
+    public boolean quit(final Command command) {
         if (command.hasSecondWord()) {
             // quit 不应携带参数
             System.out.println("Quit what?");

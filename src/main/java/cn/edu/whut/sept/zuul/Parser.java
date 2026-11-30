@@ -6,14 +6,14 @@ import java.util.Scanner;
  * 解析器类，负责读取用户在终端输入的文本，并将其解析为游戏命令.
  *
  * <p>解析器每次调用 {@link #getCommand()} 都会从输入源读取一行文本，
- * 从中提取至多两个词（第一个为命令词，第二个为命令参数），然后与
- * {@link CommandWords} 中登记的合法命令词比对，生成对应的
- * {@link Command} 对象：合法命令生成携带命令词的命令对象，非法输入
- * 则生成命令词为 null 的"未知命令"对象.</p>
+ * 从中提取至多两个词（第一个为命令词，第二个为命令参数），然后通过
+ * {@link CommandWords} 查询对应的 {@link CommandWord} 枚举常量，
+ * 并调用 {@link CommandWord#createCommand(String)} 创建对应的
+ * {@link Command} 对象。无法识别的命令词会生成 {@link UnknownCommand}.</p>
  *
  * @author Michael Kölling and David J. Barnes
  * @author jummy12138（代码标注与维护）
- * @version 1.0
+ * @version 2.0
  */
 public class Parser {
     /** 合法命令词表，用于校验用户输入的命令词. */
@@ -32,7 +32,7 @@ public class Parser {
     /**
      * 从输入源读取一行文本，解析并返回下一条游戏命令.
      *
-     * @return 解析得到的命令对象；输入无法识别的命令词时返回"未知命令"
+     * @return 解析得到的命令对象；输入无法识别的命令词时返回未知命令
      */
     public Command getCommand() {
         String inputLine;   // 保存用户输入的整行文本
@@ -52,12 +52,9 @@ public class Parser {
             }
         }
 
-        // 校验命令词是否合法：合法则生成命令对象，否则生成未知命令对象
-        if (commands.isCommand(word1)) {
-            return new Command(word1, word2);
-        } else {
-            return new Command(null, word2);
-        }
+        // 查询命令词对应的枚举常量，并创建对应的命令对象
+        CommandWord commandWord = commands.getCommandWord(word1);
+        return commandWord.createCommand(word2);
     }
 
     /**
