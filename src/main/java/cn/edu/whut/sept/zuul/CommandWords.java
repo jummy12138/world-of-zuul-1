@@ -1,27 +1,34 @@
 package cn.edu.whut.sept.zuul;
 
 /**
- * 此类是对命令的判别，用来判定用户输入的命令是否属于合法命令.
+ * 命令词表类，维护游戏中所有合法的命令词，并提供校验与展示功能.
+ *
+ * <p>当需要为游戏新增命令时，只需将新的命令词加入
+ * {@link #validCommands} 数组，即可被解析器识别.</p>
+ *
+ * @author Michael Kölling and David J. Barnes
+ * @author jummy12138（代码标注与维护）
+ * @version 1.0
  */
 public class CommandWords {
-    /**
-     *有效词汇，提前声明好仅go、quit、help为有效词汇，他们为commandword的firstword时命令才有效.
-     */
+    /** 所有合法命令词的列表，当前支持 go、quit、help 三个命令. */
     private static final String[] validCommands = {
             "go", "quit", "help"
     };
 
     /**
-     *构造函数.
+     * 构造命令词表.
+     * 合法命令词已由 {@link #validCommands} 静态初始化，无需额外处理.
      */
     public CommandWords() {
         // nothing to do at the moment...
     }
 
     /**
-     *用来判断用户的输入是否为不合法命令，只对第一个词进行了判断，不能断定是否合法.
-     * @param aString 用户输入的字符串
-     * @return 如果用户输入的第一个字符串与提前定义好的合法命令相同则返回1，否则返回0（即命令不合法）
+     * 判断给定词汇是否为合法命令词.
+     *
+     * @param aString 待校验的词汇
+     * @return 词汇属于合法命令词时返回 true，否则返回 false
      */
     public boolean isCommand(final String aString) {
         for (int i = 0; i < validCommands.length; i++) {
@@ -33,7 +40,7 @@ public class CommandWords {
     }
 
     /**
-     *输出所有的合法词汇.
+     * 在标准输出中打印所有合法命令词，每个命令词之间以空格分隔.
      */
     public void showAll() {
         for (String command: validCommands) {
