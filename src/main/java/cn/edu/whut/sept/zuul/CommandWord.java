@@ -24,6 +24,8 @@ public enum CommandWord {
     GO("go", GoCommand::new),
     /** help 命令：打印游戏帮助信息. */
     HELP("help", HelpCommand::new),
+    /** look 命令：查看当前房间信息. */
+    LOOK("look", LookCommand::new),
     /** quit 命令：结束游戏. */
     QUIT("quit", QuitCommand::new),
     /** 未知命令：用户输入了无法识别的命令词. */

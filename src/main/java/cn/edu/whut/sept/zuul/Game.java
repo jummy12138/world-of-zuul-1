@@ -152,6 +152,22 @@ public class Game {
     }
 
     /**
+     * 执行 look 命令，打印玩家当前所在房间的完整描述.
+     */
+    public void look() {
+        System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 获取玩家当前所在的房间.
+     *
+     * @return 当前房间对象
+     */
+    public Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    /**
      * 执行 quit 命令，结束游戏.
      * 若 quit 后还带有其他参数，则进一步询问用户是否真的退出.
      *
