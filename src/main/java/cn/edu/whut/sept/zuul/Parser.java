@@ -3,33 +3,26 @@ package cn.edu.whut.sept.zuul;
 import java.util.Scanner;
 
 /**
- * This class is part of the "World of Zuul" application.
- * "World of Zuul" is a very simple, text based adventure game.
+ * 解析器类，负责读取用户在终端输入的文本，并将其解析为游戏命令.
  *
- * This parser reads user input and tries to interpret it as an "Adventure"
- * command. Every time it is called it reads a line from the terminal and
- * tries to interpret the line as a two word command. It returns the command
- * as an object of class Command.
+ * <p>解析器每次调用 {@link #getCommand()} 都会从输入源读取一行文本，
+ * 从中提取至多两个词（第一个为命令词，第二个为命令参数），然后与
+ * {@link CommandWords} 中登记的合法命令词比对，生成对应的
+ * {@link Command} 对象：合法命令生成携带命令词的命令对象，非法输入
+ * 则生成命令词为 null 的"未知命令"对象.</p>
  *
- * The parser has a set of known command words. It checks user input against
- * the known commands, and if the input is not one of the known commands, it
- * returns a command object that is marked as an unknown command.
- *
- * @author  Michael Kölling and David J. Barnes
- * @version 2016.02.29
+ * @author Michael Kölling and David J. Barnes
+ * @author jummy12138（代码标注与维护）
+ * @version 1.0
  */
 public class Parser {
-    /**
-     * holds all valid command words.
-     */
-    private CommandWords commands;  // holds all valid command words
-    /**
-     * source of command input.
-     */
-    private Scanner reader;         // source of command input
+    /** 合法命令词表，用于校验用户输入的命令词. */
+    private CommandWords commands;
+    /** 命令输入源，默认从标准输入（键盘终端）读取. */
+    private Scanner reader;
 
     /**
-     * Create a parser to read from the terminal window.
+     * 构造解析器，命令从标准输入流（System.in）读取.
      */
     public Parser() {
         commands = new CommandWords();
@@ -37,29 +30,29 @@ public class Parser {
     }
 
     /**
-     * @return The next command from the user.
+     * 从输入源读取一行文本，解析并返回下一条游戏命令.
+     *
+     * @return 解析得到的命令对象；输入无法识别的命令词时返回"未知命令"
      */
     public Command getCommand() {
-        String inputLine;   // will hold the full input line
+        String inputLine;   // 保存用户输入的整行文本
         String word1 = null;
         String word2 = null;
 
-        System.out.print("> ");     // print prompt
+        System.out.print("> ");     // 打印命令提示符
 
         inputLine = reader.nextLine();
 
-        // Find up to two words on the line.
+        // 从输入行中提取至多两个词，多余内容忽略
         Scanner tokenizer = new Scanner(inputLine);
         if (tokenizer.hasNext()) {
-            word1 = tokenizer.next();      // get first word
+            word1 = tokenizer.next();      // 第一个词：命令词
             if (tokenizer.hasNext()) {
-                word2 = tokenizer.next();      // get second word
-                // note: we just ignore the rest of the input line.
+                word2 = tokenizer.next();      // 第二个词：命令参数
             }
         }
 
-        // Now check whether this word is known. If so, create a command
-        // with it. If not, create a "null" command (for unknown command).
+        // 校验命令词是否合法：合法则生成命令对象，否则生成未知命令对象
         if (commands.isCommand(word1)) {
             return new Command(word1, word2);
         } else {
@@ -68,7 +61,7 @@ public class Parser {
     }
 
     /**
-     * Print out a list of valid command words.
+     * 打印所有合法命令词（供 help 命令使用）.
      */
     public void showCommands() {
         commands.showAll();
