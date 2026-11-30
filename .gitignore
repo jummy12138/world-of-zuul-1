@@ -43,3 +43,4 @@ log/
 *.pdf
 .pdf_pages/
 tmp-*/
+pictures/
