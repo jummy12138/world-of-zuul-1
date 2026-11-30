@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.InputStream;
 import java.util.Scanner;
 
 /**
@@ -27,6 +28,17 @@ public class Parser {
     public Parser() {
         commands = new CommandWords();
         reader = new Scanner(System.in);
+    }
+
+    /**
+     * 构造解析器，命令从指定的输入流读取.
+     * 该构造方法用于单元测试时注入自定义输入，也支持重定向输入源.
+     *
+     * @param source 命令输入源
+     */
+    public Parser(final InputStream source) {
+        commands = new CommandWords();
+        reader = new Scanner(source);
     }
 
     /**
